@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { MotiView } from 'moti';
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
@@ -24,12 +24,12 @@ export function VaultItemCard({ item, seed }: Props) {
       animate={{ opacity: 1, translateY: 0 }}
       transition={{ type: 'timing', duration: 200 }}>
       <ThemedView type="surface" style={styles.card}>
-        <ThemedView style={styles.row}>
+        <View style={styles.row}>
           <ThemedText type="smallBold">{item.label}</ThemedText>
           <Pressable onPress={() => setRevealed((v) => !v)} hitSlop={8}>
             <Ionicons name={revealed ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.textSecondary} />
           </Pressable>
-        </ThemedView>
+        </View>
 
         {revealed && <CodeChip>{decryptMessage(item.encryptedValue, seed)}</CodeChip>}
       </ThemedView>

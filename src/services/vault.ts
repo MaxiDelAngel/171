@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 
 import { encryptMessage } from '@/services/crypto';
-import { logVaultItem } from '@/services/supabase';
+import { clearVaultItems, logVaultItem } from '@/services/supabase';
 
 const VAULT_STORAGE_KEY = 'lava_vault_items';
 
@@ -36,4 +36,9 @@ export async function addVaultItem(label: string, value: string, seed: string): 
   }
 
   return item;
+}
+
+export async function clearVault(): Promise<void> {
+  await AsyncStorage.removeItem(VAULT_STORAGE_KEY);
+  await clearVaultItems();
 }

@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AvalancheGrid } from '@/components/avalanche-grid';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useImageSeed } from '@/hooks/use-image-seed';
 import { avalancheDiff } from '@/services/crypto';
@@ -16,14 +16,19 @@ export function AvalancheCard() {
 
   const diff = photoA.seed && photoB.seed ? avalancheDiff(photoA.seed, photoB.seed) : null;
 
+  const handleClear = () => {
+    photoA.clear();
+    photoB.clear();
+  };
+
   return (
-    <Card title="4. Efecto avalancha">
+    <Card title="Efecto avalancha">
       <ThemedText themeColor="textSecondary">
         Elige dos fotos casi idénticas de la lámpara y compara qué tan distintos son sus hashes.
       </ThemedText>
 
-      <ThemedView style={styles.row}>
-        <ThemedView style={styles.column}>
+      <View style={styles.row}>
+        <View style={styles.column}>
           <Button
             label={photoA.imageUri ? 'Foto A ✓' : 'Elegir foto A'}
             variant="secondary"
@@ -32,8 +37,8 @@ export function AvalancheCard() {
           {photoA.imageUri && (
             <Image source={{ uri: photoA.imageUri }} style={styles.thumb} contentFit="cover" />
           )}
-        </ThemedView>
-        <ThemedView style={styles.column}>
+        </View>
+        <View style={styles.column}>
           <Button
             label={photoB.imageUri ? 'Foto B ✓' : 'Elegir foto B'}
             variant="secondary"
@@ -42,16 +47,23 @@ export function AvalancheCard() {
           {photoB.imageUri && (
             <Image source={{ uri: photoB.imageUri }} style={styles.thumb} contentFit="cover" />
           )}
-        </ThemedView>
-      </ThemedView>
+        </View>
+      </View>
+
+      {(photoA.imageUri || photoB.imageUri) && (
+        <Button label="Limpiar comparación" variant="secondary" onPress={handleClear} />
+      )}
 
       {photoA.seed && <CodeChip numberOfLines={1}>{`A: ${photoA.seed}`}</CodeChip>}
       {photoB.seed && <CodeChip numberOfLines={1}>{`B: ${photoB.seed}`}</CodeChip>}
 
       {diff && (
-        <ThemedText type="smallBold">
-          {diff.diffBits} de {diff.totalBits} bits distintos ({diff.diffPercent.toFixed(1)}%)
-        </ThemedText>
+        <>
+          <AvalancheGrid bits={diff.bits} />
+          <ThemedText type="smallBold">
+            {diff.diffBits} de {diff.totalBits} bits distintos ({diff.diffPercent.toFixed(1)}%)
+          </ThemedText>
+        </>
       )}
     </Card>
   );

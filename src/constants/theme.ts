@@ -9,9 +9,13 @@ export const Colors = {
   text: '#111827',
   textSecondary: '#6B7280',
   accent: '#2563EB',
-  accentEmphasis: '#1E40AF',
   codeBackground: '#1F2937',
   codeText: '#F9FAFB',
+  infoBackground: '#EFF6FF',
+  infoBorder: '#BFDBFE',
+  danger: '#DC2626',
+  dangerBackground: '#FEF2F2',
+  dangerBorder: '#FECACA',
 } as const;
 
 export type ThemeColor = keyof typeof Colors;
@@ -47,5 +51,4 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
