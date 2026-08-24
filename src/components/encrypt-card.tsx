@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -13,43 +14,57 @@ type Props = {
   seed: string | null;
 };
 
-type LogStatus = 'idle' | 'saving' | 'saved' | 'error';
+const NO_SEED_MESSAGE = 'Elige una foto en Semilla antes de cifrar.';
 
 export function EncryptCard({ seed }: Props) {
   const [message, setMessage] = useState('');
   const [ciphertext, setCiphertext] = useState('');
   const [decrypted, setDecrypted] = useState('');
-  const [logStatus, setLogStatus] = useState<LogStatus>('idle');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setCiphertext('');
+    setDecrypted('');
+  }, [seed]);
 
   const handleEncrypt = () => {
-    if (!seed) return;
+    if (!seed) {
+      Toast.show({ type: 'error', text1: 'Falta la semilla', text2: NO_SEED_MESSAGE });
+      return;
+    }
     setCiphertext(encryptMessage(message, seed));
     setDecrypted('');
-    setLogStatus('idle');
   };
 
   const handleDecrypt = () => {
-    if (!seed || !ciphertext) return;
+    if (!seed) {
+      Toast.show({ type: 'error', text1: 'Falta la semilla', text2: NO_SEED_MESSAGE });
+      return;
+    }
     setDecrypted(decryptMessage(ciphertext, seed));
   };
 
   const handleLog = async () => {
-    if (!seed || !ciphertext) return;
-    setLogStatus('saving');
+    if (!seed) {
+      Toast.show({ type: 'error', text1: 'Falta la semilla', text2: NO_SEED_MESSAGE });
+      return;
+    }
+    setSaving(true);
     try {
       await logEncryptedMessage(seed, ciphertext);
-      setLogStatus('saved');
+      Toast.show({ type: 'success', text1: 'Guardado en Supabase' });
     } catch {
-      setLogStatus('error');
+      Toast.show({ type: 'error', text1: 'Error al guardar', text2: 'Revisa las credenciales de Supabase.' });
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Card title="2. Cifra un mensaje">
-      {!seed && <ThemedText themeColor="textSecondary">Elige primero una foto arriba.</ThemedText>}
+    <Card title="Cifra un mensaje">
+      {!seed && <ThemedText themeColor="textSecondary">{NO_SEED_MESSAGE}</ThemedText>}
 
       <TextInput
-        editable={Boolean(seed)}
         value={message}
         onChangeText={setMessage}
         placeholder="Escribe un mensaje..."
@@ -58,22 +73,18 @@ export function EncryptCard({ seed }: Props) {
         multiline
       />
 
-      <Button label="Cifrar" onPress={handleEncrypt} disabled={!seed || message.trim().length === 0} />
+      <Button label="Cifrar" onPress={handleEncrypt} disabled={message.trim().length === 0} />
 
       {ciphertext !== '' && (
         <>
           <CodeChip>{ciphertext}</CodeChip>
           <Button label="Descifrar" variant="secondary" onPress={handleDecrypt} />
           <Button
-            label={logStatus === 'saving' ? 'Guardando...' : 'Guardar en Supabase'}
+            label={saving ? 'Guardando...' : 'Guardar en Supabase'}
             variant="secondary"
             onPress={handleLog}
-            disabled={logStatus === 'saving'}
+            disabled={saving}
           />
-          {logStatus === 'saved' && <ThemedText type="small">Guardado ✓</ThemedText>}
-          {logStatus === 'error' && (
-            <ThemedText type="small">Error al guardar. Revisa las credenciales de Supabase.</ThemedText>
-          )}
         </>
       )}
 

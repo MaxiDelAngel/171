@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { seedFromImage } from '@/services/crypto';
 
@@ -11,6 +11,13 @@ export function useImageSeed(secureStoreKey?: string) {
   const [seed, setSeed] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!secureStoreKey) return;
+    SecureStore.getItemAsync(secureStoreKey).then((stored) => {
+      if (stored) setSeed(stored);
+    });
+  }, [secureStoreKey]);
 
   const pickImage = useCallback(async () => {
     setError(null);
@@ -43,5 +50,14 @@ export function useImageSeed(secureStoreKey?: string) {
     }
   }, [secureStoreKey]);
 
-  return { imageUri, seed, loading, error, pickImage };
+  const clear = useCallback(async () => {
+    setImageUri(null);
+    setSeed(null);
+    setError(null);
+    if (secureStoreKey) {
+      await SecureStore.deleteItemAsync(secureStoreKey);
+    }
+  }, [secureStoreKey]);
+
+  return { imageUri, seed, loading, error, pickImage, clear };
 }

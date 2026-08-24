@@ -21,7 +21,6 @@ function TabIcon({ name, focused }: TabIconProps) {
       <MotiView
         animate={{ opacity: focused ? 1 : 0, scale: focused ? 1 : 0.5 }}
         transition={{ type: 'timing', duration: 200 }}
-        style={styles.dot}
       />
     </MotiView>
   );
@@ -82,11 +81,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-  },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Colors.accent,
   },
 });
