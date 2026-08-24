@@ -31,10 +31,9 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }} />
-      <Toast config={toastConfig} position="bottom" bottomOffset={insets.bottom + TAB_BAR_HEIGHT + TOAST_GAP} />
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false }} />
+        <Toast config={toastConfig} position="bottom" bottomOffset={insets.bottom + TAB_BAR_HEIGHT + TOAST_GAP} />
         {isSplashVisible && <AnimatedSplash onFinish={finishSplash} />}
         <StatusBar style={isSplashVisible ? 'light' : 'dark'} />
       </View>
