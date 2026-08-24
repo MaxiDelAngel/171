@@ -4,6 +4,8 @@ import { useCallback, useState } from 'react';
 
 import { seedFromImage } from '@/services/crypto';
 
+export const SEED_STORAGE_KEY = 'lava_seed';
+
 export function useImageSeed(secureStoreKey?: string) {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [seed, setSeed] = useState<string | null>(null);

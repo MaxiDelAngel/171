@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -44,16 +45,8 @@ export function AvalancheCard() {
         </ThemedView>
       </ThemedView>
 
-      {photoA.seed && (
-        <ThemedText type="code" numberOfLines={1} themeColor="textSecondary">
-          A: {photoA.seed}
-        </ThemedText>
-      )}
-      {photoB.seed && (
-        <ThemedText type="code" numberOfLines={1} themeColor="textSecondary">
-          B: {photoB.seed}
-        </ThemedText>
-      )}
+      {photoA.seed && <CodeChip numberOfLines={1}>{`A: ${photoA.seed}`}</CodeChip>}
+      {photoB.seed && <CodeChip numberOfLines={1}>{`B: ${photoB.seed}`}</CodeChip>}
 
       {diff && (
         <ThemedText type="smallBold">

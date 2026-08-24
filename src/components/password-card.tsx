@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
 import { generatePassword } from '@/services/crypto';
 
@@ -30,7 +31,7 @@ export function PasswordCard({ seed }: Props) {
         disabled={!seed}
       />
 
-      {password !== '' && <ThemedText type="code">{password}</ThemedText>}
+      {password !== '' && <CodeChip>{password}</CodeChip>}
     </Card>
   );
 }

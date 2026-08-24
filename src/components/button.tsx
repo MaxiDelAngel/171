@@ -1,37 +1,68 @@
+import { MotiView } from 'moti';
+import { useState } from 'react';
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 
 type ButtonProps = Omit<PressableProps, 'style'> & {
   label: string;
   variant?: 'primary' | 'secondary';
 };
 
-export function Button({ label, variant = 'primary', disabled, ...rest }: ButtonProps) {
+export function Button({ label, variant = 'primary', disabled, onPressIn, onPressOut, ...rest }: ButtonProps) {
+  const [pressed, setPressed] = useState(false);
+  const isPrimary = variant === 'primary';
+
   return (
-    <Pressable disabled={disabled} style={({ pressed }) => pressed && styles.pressed} {...rest}>
-      <ThemedView
-        type={variant === 'primary' ? 'backgroundSelected' : 'background'}
-        style={[styles.button, disabled && styles.disabled]}>
-        <ThemedText type="smallBold">{label}</ThemedText>
-      </ThemedView>
+    <Pressable
+      disabled={disabled}
+      onPressIn={(e) => {
+        setPressed(true);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        setPressed(false);
+        onPressOut?.(e);
+      }}
+      {...rest}>
+      <MotiView
+        animate={{ scale: pressed ? 0.96 : 1 }}
+        transition={{ type: 'timing', duration: 100 }}
+        style={[styles.button, isPrimary ? styles.primary : styles.secondary, disabled && styles.disabled]}>
+        <ThemedText
+          type="smallBold"
+          style={disabled ? styles.disabledLabel : isPrimary ? styles.primaryLabel : undefined}>
+          {label}
+        </ThemedText>
+      </MotiView>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
+    alignSelf: 'flex-start',
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    alignSelf: 'flex-start',
+    borderRadius: 11,
   },
-  pressed: {
-    opacity: 0.7,
+  primary: {
+    backgroundColor: Colors.accent,
+  },
+  primaryLabel: {
+    color: '#FFFFFF',
+  },
+  secondary: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   disabled: {
-    opacity: 0.4,
+    backgroundColor: '#E5E7EB',
+    opacity: 0.7,
+  },
+  disabledLabel: {
+    color: Colors.textSecondary,
   },
 });

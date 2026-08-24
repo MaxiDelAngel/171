@@ -3,9 +3,9 @@ import { StyleSheet, TextInput } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Colors, Spacing } from '@/constants/theme';
 import { decryptMessage, encryptMessage } from '@/services/crypto';
 import { logEncryptedMessage } from '@/services/supabase';
 
@@ -16,7 +16,6 @@ type Props = {
 type LogStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 export function EncryptCard({ seed }: Props) {
-  const theme = useTheme();
   const [message, setMessage] = useState('');
   const [ciphertext, setCiphertext] = useState('');
   const [decrypted, setDecrypted] = useState('');
@@ -54,8 +53,8 @@ export function EncryptCard({ seed }: Props) {
         value={message}
         onChangeText={setMessage}
         placeholder="Escribe un mensaje..."
-        placeholderTextColor={theme.textSecondary}
-        style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+        placeholderTextColor={Colors.textSecondary}
+        style={[styles.input, { color: Colors.text, borderColor: Colors.border }]}
         multiline
       />
 
@@ -63,9 +62,7 @@ export function EncryptCard({ seed }: Props) {
 
       {ciphertext !== '' && (
         <>
-          <ThemedText type="code" themeColor="textSecondary">
-            {ciphertext}
-          </ThemedText>
+          <CodeChip>{ciphertext}</CodeChip>
           <Button label="Descifrar" variant="secondary" onPress={handleDecrypt} />
           <Button
             label={logStatus === 'saving' ? 'Guardando...' : 'Guardar en Supabase'}

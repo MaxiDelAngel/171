@@ -1,9 +1,10 @@
+import { MotiView } from 'moti';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 
 type CardProps = {
   title: string;
@@ -12,12 +13,17 @@ type CardProps = {
 
 export function Card({ title, children }: CardProps) {
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="subtitle" style={styles.title}>
-        {title}
-      </ThemedText>
-      {children}
-    </ThemedView>
+    <MotiView
+      from={{ opacity: 0, translateY: 12 }}
+      animate={{ opacity: 1, translateY: 0 }}
+      transition={{ type: 'timing', duration: 250 }}>
+      <ThemedView type="surface" style={styles.card}>
+        <ThemedText type="subtitle" style={styles.title}>
+          {title}
+        </ThemedText>
+        {children}
+      </ThemedView>
+    </MotiView>
   );
 }
 
@@ -26,6 +32,13 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     padding: Spacing.four,
     gap: Spacing.three,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 2,
   },
   title: {
     fontSize: 20,

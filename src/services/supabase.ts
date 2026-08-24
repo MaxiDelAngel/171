@@ -24,3 +24,11 @@ export async function logEncryptedMessage(imageHash: string, ciphertext: string)
 
   if (error) throw error;
 }
+
+export async function logVaultItem(imageHash: string, label: string, encryptedValue: string) {
+  const { error } = await supabase
+    .from('vault_items')
+    .insert({ image_hash: imageHash, label, encrypted_value: encryptedValue });
+
+  if (error) throw error;
+}

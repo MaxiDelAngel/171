@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { CodeChip } from '@/components/code-chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 
@@ -24,11 +25,7 @@ export function PhotoPickerCard({ imageUri, seed, loading, error, onPick }: Prop
 
       {imageUri && <Image source={{ uri: imageUri }} style={styles.preview} contentFit="cover" />}
 
-      {seed && (
-        <ThemedText type="code" numberOfLines={1} themeColor="textSecondary">
-          seed: {seed}
-        </ThemedText>
-      )}
+      {seed && <CodeChip numberOfLines={1}>{`seed: ${seed}`}</CodeChip>}
     </Card>
   );
 }
