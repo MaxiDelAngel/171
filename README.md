@@ -37,7 +37,7 @@ Scan the QR code with [Expo Go](https://expo.dev/go) on your phone.
 
 ## Security
 
-The `encrypted_messages` table only ever stores `image_hash` and `ciphertext`:
+The `encrypted_messages` table only ever stores `image_hash` and `ciphertext`; the `vault_items` table (used for the password vault) only stores `image_hash`, `label`, and `encrypted_value`:
 
 ```sql
 create table encrypted_messages (
@@ -46,6 +46,14 @@ create table encrypted_messages (
   ciphertext text not null,
   created_at timestamp with time zone default now()
 );
+
+create table vault_items (
+  id uuid default gen_random_uuid() primary key,
+  image_hash text not null,
+  label text not null,
+  encrypted_value text not null,
+  created_at timestamp with time zone default now()
+);
 ```
 
-The seed (derived from the photo) and the plaintext message are never sent anywhere — they only ever exist on-device.
+The seed (derived from the photo) and the plaintext message/value are never sent anywhere — they only ever exist on-device.

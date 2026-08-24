@@ -9,7 +9,7 @@ Mobile app (Expo/React Native) that uses photos of a real lava lamp as a physica
 1. Encrypt/decrypt messages (AES via crypto-js)
 2. Generate high-entropy passwords derived from the seed
 3. Demonstrate the avalanche effect (comparing hashes of near-identical photos of the same lamp)
-4. Log ciphertext + image hash to Supabase as an audit trail (never the plaintext or seed)
+4. Log ciphertext + image hash to Supabase as an audit trail (never the plaintext or seed); vault items (label + encrypted value) are logged the same way
 
 This is a school project. Deadline pressure: originally scoped for ~5 hours of work total. Prioritize simple, working code over polish.
 
@@ -56,7 +56,28 @@ create policy "Allow public read" on encrypted_messages
   for select to anon using (true);
 ```
 
-Security note: only `image_hash` and `ciphertext` are stored — never the seed or the plaintext message. Don't change this without flagging it.
+```sql
+create table vault_items (
+  id uuid default gen_random_uuid() primary key,
+  image_hash text not null,
+  label text not null,
+  encrypted_value text not null,
+  created_at timestamp with time zone default now()
+);
+
+alter table vault_items enable row level security;
+
+create policy "Allow public insert" on vault_items
+  for insert to anon with check (true);
+
+create policy "Allow public read" on vault_items
+  for select to anon using (true);
+
+create policy "Allow public delete" on vault_items
+  for delete to anon using (true);
+```
+
+Security note: `encrypted_messages` stores only `image_hash` and `ciphertext`; `vault_items` stores `image_hash`, `label`, and `encrypted_value` — never the seed or the plaintext message/value in either table. Don't change this without flagging it.
 
 ## Key design decisions (don't relitigate these)
 

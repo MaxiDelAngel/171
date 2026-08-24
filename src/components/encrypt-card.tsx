@@ -23,6 +23,7 @@ export function EncryptCard({ seed }: Props) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    setMessage('');
     setCiphertext('');
     setDecrypted('');
   }, [seed]);
