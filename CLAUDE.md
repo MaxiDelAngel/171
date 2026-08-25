@@ -11,7 +11,7 @@ Mobile app (Expo/React Native) that uses photos of a real lava lamp as a physica
 3. Demonstrate the avalanche effect (comparing hashes of near-identical photos of the same lamp)
 4. Log ciphertext + image hash to Supabase as an audit trail (never the plaintext or seed); vault items (label + encrypted value) are logged the same way
 
-This is a school project. Deadline pressure: originally scoped for ~5 hours of work total. Prioritize simple, working code over polish.
+Built as a focused technical exploration — prioritize simple, working code over unnecessary abstraction.
 
 ## Stack
 
@@ -26,14 +26,13 @@ This is a school project. Deadline pressure: originally scoped for ~5 hours of w
 
 ## Current file structure
 
-```
 cifrado-lava/
-  index.js              # includes react-native-url-polyfill/auto import
-  App.js                # main screen: picker, encrypt/decrypt, password gen, avalanche, Supabase insert
-  utils/
-    crypto.js           # seedFromImage, encryptMessage, decryptMessage, generatePassword, avalancheDiff
-    supabase.js          # supabase client (needs real URL + anon key)
-```
+index.js # includes react-native-url-polyfill/auto import
+App.js # main screen: picker, encrypt/decrypt, password gen, avalanche, Supabase insert
+utils/
+crypto.js # seedFromImage, encryptMessage, decryptMessage, generatePassword, avalancheDiff
+supabase.js # supabase client (needs real URL + anon key)
+
 
 All of the above files already have working code (provided in a prior planning conversation, not written with Claude Code). Treat them as the current baseline — read them before proposing changes, don't rewrite from scratch.
 
@@ -82,7 +81,7 @@ Security note: `encrypted_messages` stores only `image_hash` and `ciphertext`; `
 ## Key design decisions (don't relitigate these)
 
 - No live camera capture — photos are selected from the gallery, taken in advance.
-- The "entropy" argument doesn't depend on capturing live in front of the class: a lava lamp physically cannot reproduce the same blob pattern twice, so any photo of it is still a non-reproducible physical state.
+- The entropy argument doesn't depend on capturing the photo live: a lava lamp physically cannot reproduce the same blob pattern twice, so any photo of it is still a non-reproducible physical state.
 - Seed = SHA-256 of the photo's base64 string (not per-pixel extraction — keeps it simple and fast to build).
 - Password generator and avalanche-diff are derived from the same seed pipeline, not separate systems.
 - UI is a single-screen scrollable layout with card sections; no navigation library needed.
@@ -93,9 +92,9 @@ Security note: `encrypted_messages` stores only `image_hash` and `ciphertext`; `
 - [ ] Test end-to-end flow on iPhone 14 Plus via Expo Go
 - [ ] Verify avalanche-effect comparison looks good with the actual sample photos (18 lava lamp photos of the same lamp, similar moments, available for testing — good for showing near-identical inputs → very different hashes)
 - [ ] Polish/QA pass on UI (spacing, error states when Supabase insert fails, empty states)
-- [ ] Record a short demo video as backup in case live demo fails in class
+- [ ] Record a short demo video as a reliable fallback for live demos
 
-## Presentation narrative (for reference — keep in Spanish, this is the actual script)
+## Project narrative (for demos, docs, or talks)
 
 Opens with the 2008 Debian OpenSSL bug (weak entropy → predictable SSH keys), contrasts with Cloudflare's LavaRand (real lava lamps used for entropy in production), demonstrates the avalanche effect live with two near-identical photos, and closes by connecting it to a real problem: crypto wallet seed phrases being lost or stolen, framing physical entropy as a potential building block for better key-recovery systems.
 
